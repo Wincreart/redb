@@ -6,21 +6,21 @@ export const APPLIANCE_LOADS = [
     label: 'Router / Wi-Fi',
     watts: 15,
     icon: 'Wifi',
-    defaultSelected: true,
+    defaultSelected: false,
   },
   {
     id: 'luces',
     label: 'Iluminación LED',
     watts: 55,
     icon: 'Lightbulb',
-    defaultSelected: true,
+    defaultSelected: false,
   },
   {
     id: 'nevera',
     label: 'Nevera',
     watts: 120,
     icon: 'Refrigerator',
-    defaultSelected: true,
+    defaultSelected: false,
   },
   {
     id: 'tv_laptops',
@@ -41,7 +41,7 @@ export const APPLIANCE_LOADS = [
     label: 'Aire 12,000 BTU',
     watts: 650,
     icon: 'Wind',
-    defaultSelected: true,
+    defaultSelected: false,
     isAcLoad: true,
   },
   {
@@ -130,15 +130,24 @@ export const MICRO_BENEFITS = [
 export function evaluatePlanRecommendation(selectedIds, mode) {
   const selectedLoads = APPLIANCE_LOADS.filter((item) => selectedIds.includes(item.id));
   const totalWatts = selectedLoads.reduce((sum, item) => sum + item.watts, 0);
+
+  if (totalWatts === 0) {
+    return {
+      totalWatts: 0,
+      selectedLoads: [],
+      recommendedPlanId: null,
+      recommendedPlan: null,
+      autonomyRange: null,
+    };
+  }
+
   const hasAcLoad = selectedIds.includes('aire_ac');
   const hasCommercialLoad = selectedIds.includes('comercio');
 
-  let recommendedPlanId = 'plus';
+  let recommendedPlanId = 'hogar';
 
   if (mode === 'comercial' || hasCommercialLoad) {
     recommendedPlanId = 'comercial';
-  } else if (totalWatts === 0) {
-    recommendedPlanId = 'plus';
   } else if (hasAcLoad && totalWatts >= 1020) {
     recommendedPlanId = 'comercial';
   } else if (hasAcLoad || totalWatts > 360) {
@@ -150,23 +159,19 @@ export function evaluatePlanRecommendation(selectedIds, mode) {
   const plan = PLANS_REDB.find((p) => p.id === recommendedPlanId) || PLANS_REDB[1];
 
   let autonomyRange = plan.autonomySummary;
-  if (totalWatts > 0) {
-    const rawHours = (plan.usableKwh * 1000) / totalWatts;
-    if (hasAcLoad && recommendedPlanId === 'plus') {
-      const minH = Math.max(5, Math.floor(rawHours));
-      const maxH = Math.min(8, Math.max(minH + 2, Math.ceil(rawHours * 1.25)));
-      autonomyRange = `${minH} a ${maxH} horas`;
-    } else if ((hasAcLoad || hasCommercialLoad) && recommendedPlanId === 'comercial') {
-      const minH = Math.max(7, Math.floor(rawHours));
-      const maxH = Math.min(13, Math.max(minH + 2, Math.ceil(rawHours * 1.28)));
-      autonomyRange = `${minH} a ${maxH} horas`;
-    } else {
-      const minH = Math.max(1, Math.floor(rawHours * 0.9));
-      const maxH = Math.min(24, Math.max(minH + 1, Math.ceil(rawHours * 1.12)));
-      autonomyRange = `${minH} a ${maxH} horas`;
-    }
+  const rawHours = (plan.usableKwh * 1000) / totalWatts;
+  if (hasAcLoad && recommendedPlanId === 'plus') {
+    const minH = Math.max(5, Math.floor(rawHours));
+    const maxH = Math.min(8, Math.max(minH + 2, Math.ceil(rawHours * 1.25)));
+    autonomyRange = `${minH} a ${maxH} horas`;
+  } else if ((hasAcLoad || hasCommercialLoad) && recommendedPlanId === 'comercial') {
+    const minH = Math.max(7, Math.floor(rawHours));
+    const maxH = Math.min(13, Math.max(minH + 2, Math.ceil(rawHours * 1.28)));
+    autonomyRange = `${minH} a ${maxH} horas`;
   } else {
-    autonomyRange = 'Selecciona tus equipos';
+    const minH = Math.max(1, Math.floor(rawHours * 0.9));
+    const maxH = Math.min(24, Math.max(minH + 1, Math.ceil(rawHours * 1.12)));
+    autonomyRange = `${minH} a ${maxH} horas`;
   }
 
   return {

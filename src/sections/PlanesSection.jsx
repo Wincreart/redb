@@ -1,17 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Activity,
   Building2,
   Check,
   Copy,
   Fan,
   Home,
   Lightbulb,
-  MapPin,
   MessageCircle,
   Monitor,
   Refrigerator,
-  ShieldCheck,
   Store,
   Wifi,
   Wind,
@@ -20,7 +17,6 @@ import {
 } from 'lucide-react';
 import {
   APPLIANCE_LOADS,
-  MICRO_BENEFITS,
   PLANS_REDB,
   WHATSAPP_NUMBER,
   evaluatePlanRecommendation,
@@ -36,10 +32,7 @@ const ICON_MAP = {
   Home,
   Zap,
   Building2,
-  ShieldCheck,
   Store,
-  Activity,
-  MapPin,
 };
 
 const DEFAULT_SELECTED_IDS = APPLIANCE_LOADS.filter((l) => l.defaultSelected).map((l) => l.id);
@@ -177,26 +170,35 @@ export default function PlanesSection() {
             </div>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:justify-end sm:text-[13px]">
-              <span className="text-white/70">
-                Consumo:{' '}
-                <strong className="font-semibold text-white">
-                  {calculation.totalWatts} W
-                </strong>
-              </span>
-              <span className="hidden text-white/25 sm:inline">·</span>
-              <span className="text-white/70">
-                Autonomía estimada:{' '}
-                <strong className="font-semibold text-[#00D8FF]">
-                  {calculation.autonomyRange}
-                </strong>
-              </span>
-              <span className="hidden text-white/25 sm:inline">·</span>
-              <span className="text-white/70">
-                Sugerido:{' '}
-                <strong className="font-semibold text-[#00D8FF]">
-                  {calculation.recommendedPlan.name} ({calculation.recommendedPlan.nominalKwh} kWh)
-                </strong>
-              </span>
+              {calculation.recommendedPlan ? (
+                <>
+                  <span className="text-white/70">
+                    Consumo:{' '}
+                    <strong className="font-semibold text-white">
+                      {calculation.totalWatts} W
+                    </strong>
+                  </span>
+                  <span className="hidden text-white/25 sm:inline">·</span>
+                  <span className="text-white/70">
+                    Autonomía estimada:{' '}
+                    <strong className="font-semibold text-[#00D8FF]">
+                      {calculation.autonomyRange}
+                    </strong>
+                  </span>
+                  <span className="hidden text-white/25 sm:inline">·</span>
+                  <span className="text-white/70">
+                    Sugerido:{' '}
+                    <strong className="font-semibold text-[#00D8FF]">
+                      {calculation.recommendedPlan.name} ({calculation.recommendedPlan.nominalKwh}{' '}
+                      kWh)
+                    </strong>
+                  </span>
+                </>
+              ) : (
+                <span className="text-white/60">
+                  Elige tus equipos para calcular el plan ideal
+                </span>
+              )}
             </div>
           </div>
 
@@ -323,24 +325,6 @@ export default function PlanesSection() {
               </article>
             );
           })}
-        </div>
-
-        {/* Franja inferior discreta con micro-beneficios */}
-        <div className="mt-12 rounded-2xl border border-white/10 bg-[#080B10] px-5 py-4">
-          <div className="flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:flex-wrap sm:gap-x-8 sm:gap-y-2">
-            {MICRO_BENEFITS.map((item) => {
-              const Icon = ICON_MAP[item.icon] || ShieldCheck;
-              return (
-                <div
-                  key={item.id}
-                  className="flex items-center gap-2 text-xs text-white/70 sm:text-[13px]"
-                >
-                  <Icon className="h-4 w-4 shrink-0 text-[#00D8FF]/85" strokeWidth={1.8} />
-                  <span>{item.label}</span>
-                </div>
-              );
-            })}
-          </div>
         </div>
       </div>
 
