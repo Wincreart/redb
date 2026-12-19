@@ -157,7 +157,7 @@ export default function NosotrosRespaldoSection() {
                     src={card.src}
                     alt={card.alt}
                     draggable="false"
-                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full select-none object-cover object-center"
                   />
                 </div>
@@ -207,7 +207,7 @@ export default function NosotrosRespaldoSection() {
                     src={card.src}
                     alt={card.alt}
                     draggable="false"
-                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full select-none object-cover object-center"
                   />
                 </div>
@@ -259,7 +259,7 @@ export default function NosotrosRespaldoSection() {
                 src={card.src}
                 alt={card.alt}
                 draggable="false"
-                loading="lazy"
+                decoding="async"
                 className="h-full w-full select-none object-cover object-center"
               />
             </div>
