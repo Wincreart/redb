@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #000000;
+    color: #ffffff;
+  }
+
+  body {
+    margin: 0;
+    background-color: #000000;
+    color: #ffffff;
+    overflow-x: clip;
+  }
+}
+
+@keyframes redbRipple {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.85;
+  }
+  70% {
+    transform: scale(1.9);
+    opacity: 0.15;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.animate-redb-ripple {
+  animation: redbRipple 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}

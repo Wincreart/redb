@@ -1,0 +1,11 @@
+node_modules
+dist
+.DS_Store
+*.local
+
+# Carpetas fuente de diseño y referencias originales (no subir al repositorio)
+Foto Home Escritorio/
+Foto Home Mobile/
+Fotos Seccion Nosotros/
+Logo RED B/
+Prototipo/
